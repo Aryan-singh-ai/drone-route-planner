@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone route viewer</title>
+<style>
+__STYLE__
+</style>
+</head>
+<body>
+<header><h1>Drone route viewer</h1><div id="tabs" role="group" aria-label="Runs"></div></header>
+<main>
+  <section class="card" id="stage" aria-label="3D view">
+    <canvas id="view" tabindex="0" role="img"></canvas>
+    <div id="empty" hidden>This run has no scene to show.</div>
+    <div id="tip" hidden></div>
+    <div class="bar"><span>Drag or use the arrow keys to turn, scroll to zoom.</span>
+      <button data-turn="-0.9,0.45">3D</button><button data-turn="-1.5708,1.5708">Top</button><button data-turn="-1.5708,0">Side</button>
+      <label id="rejbox"><input type="checkbox" id="rej"> Show rejected candidates</label></div>
+  </section>
+  <div class="side">
+    <section class="card"><div id="status"></div><p id="answer"></p><p id="request" class="muted"></p><p id="why" class="muted"></p><p id="mode-used" class="muted"></p></section>
+    <section class="card" id="routecard"><h2>Routes</h2><table><thead><tr><th>Route</th><th class="num">Length (m)</th><th class="num">Clearance (m)</th></tr></thead><tbody id="routes"></tbody></table></section>
+    <section class="card" id="rulecard"><h2>Constraints used</h2><dl id="rules"></dl></section>
+    <section class="card"><h2>What the agent did</h2><ol id="steps"></ol></section>
+  </div>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+__VIEW__
+const RUNS = JSON.parse($("data").textContent).runs;
+$("tabs").append(...RUNS.map((r) => { const b = el("button", r.name.replace(/^result_/, "").replaceAll("_", " ")); b.dataset.name = r.name; b.onclick = () => open(r); return b; }));
+function open(r) {
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.name === r.name);
+  show(r);
+}
+open(RUNS[0]);
+</script>
+</body>
+</html>
